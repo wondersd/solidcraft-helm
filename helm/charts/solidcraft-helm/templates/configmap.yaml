@@ -1,0 +1,12 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ template "solidcraft.fullname" . }}
+  annotations:
+    {{-  tpl (toYaml .Values.annotations) . | nindent 4 }}
+  labels:
+    {{-  tpl (toYaml .Values.labels) . | nindent 4 }}
+data:
+  00-nginx.conf: |
+    {{ .Values.nginx_conf }}

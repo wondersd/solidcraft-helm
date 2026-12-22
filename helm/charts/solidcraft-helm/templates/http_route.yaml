@@ -1,0 +1,36 @@
+{{- if .Values.httpRoute.enabled -}}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ template "solidcraft.fullname" . }}
+  annotations:
+    {{-  tpl (toYaml .Values.annotations) . | nindent 4 }}
+  labels:
+    {{-  tpl (toYaml .Values.labels) . | nindent 4 }}
+spec:
+  parentRefs:
+    {{- required "A valid .Values.httpRoute.parentRefs entry is required when httpRoute.enabled is true" .Values.httpRoute.parentRefs | toYaml | nindent 4 }}
+  {{- with .Values.httpRoute.hostnames }}
+  hostnames:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+    {{- if .Values.httpRoute.rules }}
+    {{- toYaml .Values.httpRoute.rules | nindent 4 }}
+    {{- else }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            add:
+            - name: "Content-Security-Policy" 
+              value: "connect-src 'self';"
+
+      backendRefs:
+        - name: {{ template "solidcraft.fullname" . }}
+          port: {{ .Values.service.http.port }}
+    {{- end }}
+{{- end }}

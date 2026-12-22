@@ -1,0 +1,56 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ template "solidcraft.fullname" . }}
+  annotations:
+    {{-  tpl (toYaml .Values.annotations) . | nindent 4 }}
+  labels:
+    {{-  tpl (toYaml .Values.labels) . | nindent 4 }}
+spec:
+  replicas: 1
+  serviceName: {{ template "solidcraft.fullname" . }}
+  updateStrategy:
+    rollingUpdate:
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      {{-  tpl (toYaml .Values.selectorLabels) . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{-  tpl (toYaml .Values.labels) . | nindent 8 }}
+    spec:
+      affinity:
+        {{- toYaml .Values.affinity | nindent 8 }}
+      securityContext:
+        {{-  toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          name: solidcraft
+          securityContext:
+            {{-  toYaml .Values.securityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.httpPort }}
+          resources:
+            {{-  toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d/00-nginx.conf
+              subPath: 00-nginx.conf
+      dnsPolicy: ClusterFirst
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: "Memory"
+            sizeLimit: "{{ .Values.tmp.sizeLimit }}"
+        - name: nginx-conf
+          configMap:
+            name: {{ template "solidcraft.fullname" . }}

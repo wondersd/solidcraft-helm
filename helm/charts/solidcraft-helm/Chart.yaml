@@ -1,0 +1,11 @@
+name: solidcraft
+apiVersion: v2
+deprecated: false
+version: 0.69.2
+appVersion: 0.69.2
+description: solidcraft web
+keywords:
+  - solidcraft
+home: https://solidcraft.io/
+sources:
+  - https://github.com/tangency-labs/solidcraft

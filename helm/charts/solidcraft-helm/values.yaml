@@ -1,0 +1,68 @@
+image:
+  repository: ghcr.io/tangency-labs/solidcraft-web
+imagePullPolicy: IfNotPresent
+
+podSecurityContext: {}
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+    - ALL
+
+annotations: {}
+
+httpRoute:
+  enabled: false
+
+labels:
+  chart: "{{ .Chart.Name }}-{{ .Chart.Version }}"
+  release: "{{ .Release.Name }}"
+  heritage: "{{ .Release.Service }}"
+  app: '{{ template "solidcraft.fullname" . }}'
+
+selectorLabels:
+  app: '{{ template "solidcraft.fullname" . }}'
+
+httpPort: 8080
+
+resources:
+  requests:
+    cpu: "50m"
+    memory: "50Mi"
+
+service:
+  type: ClusterIP
+  loadBalancerIP:
+  http:
+    port: 8080
+  loadBalancerSourceRanges: []
+
+# would have rather poked holes in tmp for specific usages
+# see below..
+#
+# but the nginx container redirects the pid file to /tmp/nginx.pid
+# and cannot override that location
+tmp:
+  sizeLimit: "32Mi"
+
+# proxyTemp:
+#   sizeLimit: "32Mi"
+
+# clientTemp:
+#   sizeLimit: "32Mi"
+
+# fastcgiTemp:
+#   sizeLimit: "32Mi"
+
+# uwsgiTemp:
+#   sizeLimit: "32Mi"
+
+# scgiTemp:
+#   sizeLimit: "32Mi"
+
+# runNginx:
+#   sizeLimit: "1Mi"
+
+nginx_conf: ""
